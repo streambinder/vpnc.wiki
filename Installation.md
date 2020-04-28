@@ -1,5 +1,12 @@
 # Installation
 
+```bash
+git clone https://github.com/streambinder/vpnc.git
+cd vpnc
+make
+sudo make install
+```
+
 ## General configuration
 
 Few libraries are required to let VPNC work properly:
