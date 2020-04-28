@@ -2,24 +2,25 @@
 
 ## Use the client with Nortel Contivity
 
-Matt Chapman (`matthewc@cse.unsw.edu.au`) got vpnc working with a Nortel Contivity VPN concentrator.
-According to him, the differences are:
+Matt Chapman (`matthewc@cse.unsw.edu.au`) got vpnc working with a Nortel Contivity VPN concentrator. According to him, the differences are:
 
-* The group name and password are pre-transformed:
-```
-key_id = SHA1(group_name)
-shared_key = HMAC_SHA1(group_name, SHA1(group_password))
-```
+- The group name and password are pre-transformed:
 
-* The XAUTH implementation follows `draft-ietf-ipsec-isakmp-xauth-02.txt` (whereas CISCO uses a later version). Specifically:
+  ```
+  key_id = SHA1(group_name)
+  shared_key = HMAC_SHA1(group_name, SHA1(group_password))
+  ```
+
+- The XAUTH implementation follows `draft-ietf-ipsec-isakmp-xauth-02.txt` (whereas CISCO uses a later version). Specifically:
+
   - the encoding of the proposal is not defined in that spec, and Nortel does it differently;
   - the `XAUTH` attributes have different numerical values (which overlap with `Mode-Config`);
   - success/failure are encoded as `Mode-Config` message types 5/6 (or sometimes as an `ISAKMP` notify?) rather than in an attribute;
   - the concentrator always sends `0` in `XAUTH_TYPE` and the client may have to return a different value (`xauth-02` is not clear on whether this is allowed, it is not clarified until `xauth-05`). In my case I'm using an `ActivCard` token for which I have to specify 5 (SecurID).
 
-* `Mode-Config` is done as a push, i.e. the server sends `SET`, instead of a pull.
+- `Mode-Config` is done as a push, i.e. the server sends `SET`, instead of a pull.
 
-* The concentrator wants to be the initiator in phase 2 quick mode, so we have to support being a responder.
+- The concentrator wants to be the initiator in phase 2 quick mode, so we have to support being a responder.
 
 Thus the changes are fairly intrusive - phase 1 is common but `XAUTH`/`Mode-Config`/phase 2 diverge.
 
@@ -27,12 +28,12 @@ According to Zingo Andersen, `NORTELVPN_XAUTHTYPE_AS_REQUEST` has to be set and 
 
 ```
 #ifdef NORTELVPN_XAUTHTYPE_AS_REQUEST
-	if (ap->af != isakmp_attr_16 || !(ap->u.attr_16 == 0 || ap->u.attr_16 == 5))
-		reject = ISAKMP_N_ATTRIBUTES_NOT_SUPPORTED;
-	xauth_type_requested = ap->u.attr_16;
+    if (ap->af != isakmp_attr_16 || !(ap->u.attr_16 == 0 || ap->u.attr_16 == 5))
+        reject = ISAKMP_N_ATTRIBUTES_NOT_SUPPORTED;
+    xauth_type_requested = ap->u.attr_16;
 #else
-	if (ap->af != isakmp_attr_16 || ap->u.attr_16 != 0)
-		reject = ISAKMP_N_ATTRIBUTES_NOT_SUPPORTED;
+    if (ap->af != isakmp_attr_16 || ap->u.attr_16 != 0)
+        reject = ISAKMP_N_ATTRIBUTES_NOT_SUPPORTED;
 #endif
 ```
 
@@ -51,19 +52,18 @@ According to Zingo Andersen, `NORTELVPN_XAUTHTYPE_AS_REQUEST` has to be set and 
 11. Go to _Control Panel_, and then _Network Connections_ and rename the TAP devic to `my-tap`
 12. Use a `default.conf` built like this:
 
-  ```
-  IPSec gateway YOURGATEWAY
-  IPSec ID YOURID
-  IPSec obfuscated secret YOURREALYLONGHEXVALUE (you can use your clear
-  text password here if you remove obfuscated)
-  Xauth username YOURUSERNAME
-  Xauth password YOURPASSWORD
-  Interface name my-tap
-  Interface mode tap
-  Local Port 0
-  ```
+```text
+IPSec gateway YOURGATEWAY
+IPSec ID YOURID
+IPSec obfuscated secret YOURREALYLONGHEXVALUE (you can use your clear
+text password here if you remove obfuscated)
+Xauth username YOURUSERNAME
+Xauth password YOURPASSWORD
+Interface name my-tap
+Interface mode tap
+Local Port 0
+```
 
 ## Sudden client stop without any specific reason
 
-The DHCP leases are very short intervals and on each renew the DHCP client overwrites things like `/etc/resolv.conf` and maybe the default route 
-To solve the issue, fix your `dhcpclient`: on _Debian_ it can be done by installing and using `resolvconf` to modify that file instead of modifying it directly.
+The DHCP leases are very short intervals and on each renew the DHCP client overwrites things like `/etc/resolv.conf` and maybe the default route To solve the issue, fix your `dhcpclient`: on _Debian_ it can be done by installing and using `resolvconf` to modify that file instead of modifying it directly.

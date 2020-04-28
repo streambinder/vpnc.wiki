@@ -34,8 +34,7 @@ Input option | File option
 
 A sample configuration file is:
 
-```
-# This is a sample configuration file.
+```text
 IPSec gateway 127.0.0.1
 IPSec ID sample-vpn
 IPSec secret s4mpl3
@@ -60,28 +59,26 @@ This option is passed to `system()`, so you can use any shell-specials you like.
 
 Information is passed from VPNC via environment variables:
 
-Variable                      | Meaning
------------------------------ | -----------------------------------------------------------------------
-`reason`                      | Why this script was called, one of: `pre-init`, `connect`, `disconnect`
-`VPNGATEWAY`                  | VPN gateway address (always present)
-`TUNDEV`                      | Tunnel device (always present)
-`INTERNAL_IP4_ADDRESS`        | Address (always present)
-`INTERNAL_IP4_NETMASK`        | Netmask (often unset)
-`INTERNAL_IP4_DNS`            | List of DNS servers
-`INTERNAL_IP4_NBNS`           | List of wins servers
-`CISCO_DEF_DOMAIN`            | Default domain name
-`CISCO_BANNER`                | Banner from server
-`CISCO_SPLIT_INC`             | Number of networks in split-network-list
-`CISCO_SPLIT_INC_%d_ADDR`     | Network address
-`CISCO_SPLIT_INC_%d_MASK`     | Subnet mask (for example: `255.255.255.0`)
-`CISCO_SPLIT_INC_%d_MASKLEN`  | Subnet mask length (for example: `24`)
-`CISCO_SPLIT_INC_%d_PROTOCOL` | Protocol (often just `0`)
-`CISCO_SPLIT_INC_%d_SPORT`    | Source port (often just `0`)
-`CISCO_SPLIT_INC_%d_DPORT`    | destination port (often just `0`)
+- `reason`: why this script was called, one of: `pre-init`, `connect`, `disconnect`
+- `VPNGATEWAY`: VPN gateway address (always present)
+- `TUNDEV`: tunnel device (always present)
+- `INTERNAL_IP4_ADDRESS`: address (always present)
+- `INTERNAL_IP4_NETMASK`: netmask (often unset)
+- `INTERNAL_IP4_DNS`: list of DNS servers
+- `INTERNAL_IP4_NBNS`: list of wins servers
+- `CISCO_DEF_DOMAIN`: default domain name
+- `CISCO_BANNER`: banner from server
+- `CISCO_SPLIT_INC`: number of networks in split-network-list
+- `CISCO_SPLIT_INC_%d_ADDR`: network address
+- `CISCO_SPLIT_INC_%d_MASK`: subnet mask (for example: `255.255.255.0`)
+- `CISCO_SPLIT_INC_%d_MASKLEN`: subnet mask length (for example: `24`)
+- `CISCO_SPLIT_INC_%d_PROTOCOL`: protocol (often just `0`)
+- `CISCO_SPLIT_INC_%d_SPORT`: source port (often just `0`)
+- `CISCO_SPLIT_INC_%d_DPORT`: destination port (often just `0`)
 
 Currently `vpnc-script` is not directly configurable from config files. However, a workaround is to use a `wrapper-script` like this, to disable `/etc/resolv.conf` rewriting and setup a custom split-routing:
 
-```
+```bash
 #!/bin/sh
 
 # this effectively disables changes to /etc/resolv.conf
@@ -105,11 +102,11 @@ Store this example script, for example in `/etc/vpnc/custom-script`, do a `chmod
 
 ### Additional steps to configure hybrid authentication
 
-Input option                               | File option
------------------------------------------- | ----------------------------------------
-`--hybrid`                                 | `Use Hybrid Auth`
-`--ca-file <root_certificate.pem>`         | `CA-File <root_certificate.pem>`
-`--ca-dir <trusted_certificate_directory>` | `CA-Dir <trusted_certificate_directory>`
+Input option         | File option
+-------------------- | ------------------
+`--hybrid`           | `Use Hybrid Auth`
+`--ca-file <ca.pem>` | `CA-File <ca.pem>`
+`--ca-dir <ca/dir>`  | `CA-Dir <ca/dir>`
 
 Default `CA-Dir` is `/etc/ssl`. A link can also be used like in `/etc/ssl/certs/`.
 
