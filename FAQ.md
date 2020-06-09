@@ -64,6 +64,6 @@ Interface mode tap
 Local Port 0
 ```
 
-## Sudden client stop without any specific reason
+## Suddenly client stops without any specific reason
 
 The DHCP leases are very short intervals and on each renew the DHCP client overwrites things like `/etc/resolv.conf` and maybe the default route To solve the issue, fix your `dhcpclient`: on _Debian_ it can be done by installing and using `resolvconf` to modify that file instead of modifying it directly.
